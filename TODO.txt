@@ -1,0 +1,3 @@
+Обработка ошибки о ненаходе пользователя
+ErrorMessage response
+Cache
