@@ -1,4 +1,4 @@
-package users
+package user
 
 import "task_manager/internal/core"
 

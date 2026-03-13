@@ -14,7 +14,10 @@ import (
 	"task_manager/internal/service"
 	"task_manager/internal/transport/http"
 	"task_manager/internal/transport/http/v1"
-	"task_manager/internal/transport/http/v1/handlers/users"
+	teamRepository "task_manager/internal/repository/team"
+	mysqlTeamStorage "task_manager/internal/repository/team/mysql"
+	"task_manager/internal/transport/http/v1/handlers/teams"
+	"task_manager/internal/transport/http/v1/handlers/user"
 	"task_manager/internal/usecase"
 	mysqlConn "task_manager/pkg/mysql"
 	redisConn "task_manager/pkg/redis"
@@ -64,15 +67,19 @@ func (a *App) Run() error {
 	userCache := redis.NewUserCache(rdb)
 	userDb := mysqlUserStorage.NewUserStorage(db)
 	usersRepo := userRepository.NewRepository(userCache, userDb)
+	teamsRepo := teamRepository.NewRepository(mysqlTeamStorage.NewTeamStorage(db))
 	// - Services
 	authService := service.NewAuthService()
 	usersService := service.NewUserService(usersRepo)
+	teamsService := service.NewTeamsService(teamsRepo)
 	// - UseCases
 	usersUsecase := usecase.NewUserUsecase(authService, usersService)
+	teamsUsecase := usecase.NewTeamsUsecase(teamsService)
 	// - Handlers
-	usersHandler := users.NewHandler(usersUsecase)
+	usersHandler := user.NewHandler(usersUsecase)
+	teamsHandler := teams.NewHandler(teamsUsecase)
 	// - Router
-	v1Router := v1.NewV1Router(usersHandler)
+	v1Router := v1.NewV1Router(usersHandler, teamsHandler)
 	server := http.NewHTTPServer(v1Router)
 	go func() {
 		if err := server.Run(); err != nil {
