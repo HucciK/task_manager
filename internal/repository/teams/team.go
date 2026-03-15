@@ -1,4 +1,4 @@
-package team
+package teams
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 
 type Storage interface {
 	Create(ctx context.Context, team core.Team) (core.Team, error)
-	GetUserTeams(ctx context.Context, userID int64) ([]core.Team, error)
-	GetMember(ctx context.Context, teamID, userID int64) (core.TeamMember, error)
+	GetUserTeams(ctx context.Context, userID uint64) ([]core.Team, error)
+	GetMember(ctx context.Context, teamID, userID uint64) (core.TeamMember, error)
 	AddMember(ctx context.Context, member core.TeamMember) error
 }
 
@@ -25,11 +25,11 @@ func (r *Repository) Create(ctx context.Context, team core.Team) (core.Team, err
 	return r.storage.Create(ctx, team)
 }
 
-func (r *Repository) GetUserTeams(ctx context.Context, userID int64) ([]core.Team, error) {
+func (r *Repository) GetUserTeams(ctx context.Context, userID uint64) ([]core.Team, error) {
 	return r.storage.GetUserTeams(ctx, userID)
 }
 
-func (r *Repository) GetMember(ctx context.Context, teamID, userID int64) (core.TeamMember, error) {
+func (r *Repository) GetMember(ctx context.Context, teamID, userID uint64) (core.TeamMember, error) {
 	return r.storage.GetMember(ctx, teamID, userID)
 }
 

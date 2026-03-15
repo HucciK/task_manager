@@ -17,22 +17,36 @@ type TeamsHandler interface {
 	Invite(w http.ResponseWriter, r *http.Request)
 }
 
-func NewV1Router(uh UserHandler, th TeamsHandler) http.Handler {
-	r := chi.NewRouter()
+type TasksHandler interface {
+	CreateTask(w http.ResponseWriter, r *http.Request)
+	GetTasks(w http.ResponseWriter, r *http.Request)
+}
 
+type AuthMiddleware interface {
+	Auth(next http.Handler) http.Handler
+}
+
+func NewV1Router(user UserHandler, teams TeamsHandler, tasks TasksHandler, authMiddleware AuthMiddleware) http.Handler {
+	r := chi.NewRouter()
 	r.Route("/api/v1", func(r chi.Router) {
 		// public
-		r.Post("/register", uh.Register)
-		r.Post("/login", uh.Login)
+		r.Post("/register", user.Register)
+		r.Post("/login", user.Login)
 
 		// protected (JWT middleware будет добавлен сюда)
 		r.Group(func(r chi.Router) {
-			// r.Use(middleware.Auth)
-			r.Post("/teams", th.CreateTeam)
-			r.Get("/teams", th.GetTeams)
-			r.Post("/teams/{id}/invite", th.Invite)
+			r.Use(authMiddleware.Auth)
+			r.Route("/teams", func(r chi.Router) {
+				r.Post("/", teams.CreateTeam)
+				r.Get("/", teams.GetTeams)
+				r.Post("/{id}/invite", teams.Invite)
+			})
+
+			r.Route("/tasks", func(r chi.Router) {
+				r.Post("/", tasks.CreateTask)
+				r.Get("/", tasks.GetTasks)
+			})
 		})
 	})
-
 	return r
 }

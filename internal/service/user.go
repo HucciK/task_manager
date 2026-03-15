@@ -11,6 +11,7 @@ import (
 type UserRepository interface {
 	Create(ctx context.Context, user core.User) (core.User, error)
 	GetByLogin(ctx context.Context, login string) (core.User, error)
+	GetByID(ctx context.Context, ID uint64) (core.User, error)
 }
 type UserService struct {
 	repo UserRepository
@@ -20,6 +21,14 @@ func NewUserService(repo UserRepository) *UserService {
 	return &UserService{
 		repo: repo,
 	}
+}
+
+func (u *UserService) GetByID(ctx context.Context, ID uint64) (core.User, error) {
+	return u.repo.GetByID(ctx, ID)
+}
+
+func (u *UserService) GetByLogin(ctx context.Context, login string) (core.User, error) {
+	return u.repo.GetByLogin(ctx, login)
 }
 
 func (u *UserService) Create(ctx context.Context, login, password string) (core.User, error) {

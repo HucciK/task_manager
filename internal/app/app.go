@@ -8,16 +8,20 @@ import (
 	"os/signal"
 	"syscall"
 	"task_manager/internal/config"
+	tasksRepository "task_manager/internal/repository/tasks"
+	mysqlTasksStorage "task_manager/internal/repository/tasks/mysql"
+	teamsRepository "task_manager/internal/repository/teams"
+	mysqlTeamsStorage "task_manager/internal/repository/teams/mysql"
 	userRepository "task_manager/internal/repository/user"
 	mysqlUserStorage "task_manager/internal/repository/user/mysql"
 	"task_manager/internal/repository/user/redis"
 	"task_manager/internal/service"
 	"task_manager/internal/transport/http"
 	"task_manager/internal/transport/http/v1"
-	teamRepository "task_manager/internal/repository/team"
-	mysqlTeamStorage "task_manager/internal/repository/team/mysql"
+	"task_manager/internal/transport/http/v1/handlers/tasks"
 	"task_manager/internal/transport/http/v1/handlers/teams"
 	"task_manager/internal/transport/http/v1/handlers/user"
+	"task_manager/internal/transport/http/v1/middleware"
 	"task_manager/internal/usecase"
 	mysqlConn "task_manager/pkg/mysql"
 	redisConn "task_manager/pkg/redis"
@@ -65,21 +69,27 @@ func (a *App) Run() error {
 
 	// - Repositories
 	userCache := redis.NewUserCache(rdb)
-	userDb := mysqlUserStorage.NewUserStorage(db)
-	usersRepo := userRepository.NewRepository(userCache, userDb)
-	teamsRepo := teamRepository.NewRepository(mysqlTeamStorage.NewTeamStorage(db))
+	userStorage := mysqlUserStorage.NewUserStorage(db)
+	usersRepo := userRepository.NewRepository(userCache, userStorage)
+	teamsRepo := teamsRepository.NewRepository(mysqlTeamsStorage.NewTeamStorage(db))
+	tasksRepo := tasksRepository.NewRepository(mysqlTasksStorage.NewTaskStorage(db))
 	// - Services
 	authService := service.NewAuthService()
 	usersService := service.NewUserService(usersRepo)
 	teamsService := service.NewTeamsService(teamsRepo)
+	tasksService := service.NewTasksService(tasksRepo)
 	// - UseCases
 	usersUsecase := usecase.NewUserUsecase(authService, usersService)
-	teamsUsecase := usecase.NewTeamsUsecase(teamsService)
+	teamsUsecase := usecase.NewTeamsUsecase(teamsService, usersService)
+	tasksUsecase := usecase.NewTasksUsecase(tasksService, teamsService)
 	// - Handlers
 	usersHandler := user.NewHandler(usersUsecase)
 	teamsHandler := teams.NewHandler(teamsUsecase)
+	tasksHandler := tasks.NewHandler(tasksUsecase)
+	// - Middlewares
+	authMiddleware := middleware.NewAuthMiddleware(authService)
 	// - Router
-	v1Router := v1.NewV1Router(usersHandler, teamsHandler)
+	v1Router := v1.NewV1Router(usersHandler, teamsHandler, tasksHandler, authMiddleware)
 	server := http.NewHTTPServer(v1Router)
 	go func() {
 		if err := server.Run(); err != nil {

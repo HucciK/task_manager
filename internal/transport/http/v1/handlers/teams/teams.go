@@ -3,6 +3,7 @@ package teams
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -12,9 +13,9 @@ import (
 )
 
 type Usecase interface {
-	Create(ctx context.Context, ownerID int64, name string) (core.Team, error)
-	GetUserTeams(ctx context.Context, userID int64) ([]core.Team, error)
-	Invite(ctx context.Context, teamID, inviterID, userID int64, role core.TeamRole) error
+	Create(ctx context.Context, ownerID uint64, name string) (core.Team, error)
+	GetUserTeams(ctx context.Context, userID uint64) ([]core.Team, error)
+	Invite(ctx context.Context, invite core.TeamInvite) error
 }
 
 type Handler struct {
@@ -26,7 +27,7 @@ func NewHandler(uc Usecase) *Handler {
 }
 
 func (h *Handler) CreateTeam(w http.ResponseWriter, r *http.Request) {
-	userID, ok := userIDFromCtx(r.Context())
+	userID, ok := core.UserIDFromContext(r.Context())
 	if !ok {
 		encode(w, createTeamResponse{Success: false, ErrorMessage: "unauthorized"})
 		return
@@ -37,7 +38,10 @@ func (h *Handler) CreateTeam(w http.ResponseWriter, r *http.Request) {
 		encode(w, createTeamResponse{Success: false, ErrorMessage: "invalid request"})
 		return
 	}
-
+	if req.Name == "" {
+		encode(w, createTeamResponse{Success: false, ErrorMessage: "name is required"})
+		return
+	}
 	team, err := h.usecase.Create(r.Context(), userID, req.Name)
 	if err != nil {
 		encode(w, createTeamResponse{Success: false, ErrorMessage: err.Error()})
@@ -48,7 +52,7 @@ func (h *Handler) CreateTeam(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetTeams(w http.ResponseWriter, r *http.Request) {
-	userID, ok := userIDFromCtx(r.Context())
+	userID, ok := core.UserIDFromContext(r.Context())
 	if !ok {
 		encode(w, getTeamsResponse{Success: false, ErrorMessage: "unauthorized"})
 		return
@@ -64,26 +68,32 @@ func (h *Handler) GetTeams(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Invite(w http.ResponseWriter, r *http.Request) {
-	inviterID, ok := userIDFromCtx(r.Context())
+	inviterID, ok := core.UserIDFromContext(r.Context())
 	if !ok {
-		encode(w, inviteResponse{Success: false, ErrorMessage: "unauthorized"})
+		w.WriteHeader(http.StatusUnauthorized)
+		encode(w, inviteResponse{Success: false, ErrorMessage: fmt.Errorf("%w: unauthorized", core.ErrInvalidRequest).Error()})
 		return
 	}
-
-	teamID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	teamID, err := strconv.ParseUint(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		encode(w, inviteResponse{Success: false, ErrorMessage: "invalid team id"})
+		w.WriteHeader(http.StatusBadRequest)
+		encode(w, inviteResponse{Success: false, ErrorMessage: fmt.Errorf("%w: unparsable team id", core.ErrInvalidRequest).Error()})
 		return
 	}
-
 	var req inviteRequest
 	if err = json.NewDecoder(r.Body).Decode(&req); err != nil {
-		encode(w, inviteResponse{Success: false, ErrorMessage: "invalid request"})
+		w.WriteHeader(http.StatusBadRequest)
+		encode(w, inviteResponse{Success: false, ErrorMessage: fmt.Errorf("%w: can't read request body", core.ErrInvalidRequest).Error()})
 		return
 	}
-
-	if err = h.usecase.Invite(r.Context(), teamID, inviterID, req.UserID, req.Role); err != nil {
-		encode(w, inviteResponse{Success: false, ErrorMessage: err.Error()})
+	invite := core.TeamInvite{
+		TeamID:    teamID,
+		InviterID: inviterID,
+		InviteeID: req.UserID,
+		Role:      req.Role,
+	}
+	if err = h.usecase.Invite(r.Context(), invite); err != nil {
+		encode(w, inviteResponse{Success: false, ErrorMessage: fmt.Errorf("%w: %w", core.ErrInvalidRequest, err).Error()})
 		return
 	}
 
@@ -93,15 +103,4 @@ func (h *Handler) Invite(w http.ResponseWriter, r *http.Request) {
 func encode(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(v)
-}
-
-// userIDFromCtx — временный хелпер до реализации JWT middleware.
-// Middleware положит userID в контекст по этому ключу.
-type ctxKey string
-
-const userIDKey ctxKey = "user_id"
-
-func userIDFromCtx(ctx context.Context) (int64, bool) {
-	id, ok := ctx.Value(userIDKey).(int64)
-	return id, ok
 }

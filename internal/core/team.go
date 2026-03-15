@@ -1,20 +1,34 @@
 package core
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+var (
+	ErrCantInviteToTeam = errors.New("can't invite to team")
+)
 
 type Team struct {
-	ID        int64     `json:"id"`
+	ID        uint64    `json:"id"`
 	Name      string    `json:"name"`
-	CreatedBy int64     `json:"created_by"`
+	OwnerID   uint64    `json:"owner_id"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 type TeamMember struct {
-	ID       int64     `json:"id"`
-	TeamID   int64     `json:"team_id"`
-	UserID   int64     `json:"user_id"`
+	ID       uint64    `json:"id"`
+	TeamID   uint64    `json:"team_id"`
+	UserID   uint64    `json:"user_id"`
 	Role     TeamRole  `json:"role"`
 	JoinedAt time.Time `json:"joined_at"`
+}
+
+type TeamInvite struct {
+	TeamID    uint64   `json:"team_id"`
+	InviterID uint64   `json:"inviter_id"`
+	InviteeID uint64   `json:"invitee_id"`
+	Role      TeamRole `json:"role"`
 }
 
 type TeamRole int
@@ -25,6 +39,10 @@ const (
 	TeamRoleOwner
 )
 
-func (r TeamRole) CanInvite() bool {
-	return r == TeamRoleOwner || r == TeamRoleAdmin
+func (r TeamMember) CanInvite() bool {
+	return r.Role == TeamRoleOwner || r.Role == TeamRoleAdmin
+}
+
+func (r TeamMember) CanCreateTask() bool {
+	return r.Role == TeamRoleOwner || r.Role == TeamRoleAdmin || r.Role == TeamRoleMember
 }

@@ -19,7 +19,7 @@ type getTeamsResponse struct {
 }
 
 type inviteRequest struct {
-	UserID int64         `json:"user_id"`
+	UserID uint64        `json:"user_id"`
 	Role   core.TeamRole `json:"role"`
 }
 

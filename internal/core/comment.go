@@ -10,8 +10,3 @@ type Comment struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
-
-type CommentCreate struct {
-	TaskID  int64  `json:"task_id" validate:"required"`
-	Content string `json:"content" validate:"required,min=1"`
-}

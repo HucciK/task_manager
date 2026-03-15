@@ -2,31 +2,61 @@ package service
 
 import (
 	"context"
-	"task_manager/internal/core"
+	"errors"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+
+	"task_manager/internal/core"
 )
 
+var ErrInvalidToken = errors.New("invalid token")
+
+type claims struct {
+	UserID uint64 `json:"user_id"`
+	jwt.RegisteredClaims
+}
+
 type AuthService struct {
-	signKey []byte
-	// todo config
+	signKey    []byte
+	expiration time.Duration
 }
 
 func NewAuthService() *AuthService {
-	return &AuthService{}
+	return &AuthService{
+		signKey:    []byte(nil),
+		expiration: time.Minute * 10,
+	}
 }
 
-func (s *AuthService) GenerateToken(ctx context.Context, user core.User) (string, error) {
-	t := time.Now()
-	claims := jwt.RegisteredClaims{
-		Issuer:    "task_manager",
-		ExpiresAt: jwt.NewNumericDate(t.Add(1 * time.Minute)),
-		IssuedAt:  jwt.NewNumericDate(t),
+func (s *AuthService) GenerateToken(_ context.Context, user core.User) (string, error) {
+	now := time.Now()
+	c := claims{
+		UserID: user.ID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "task_manager",
+			ExpiresAt: jwt.NewNumericDate(now.Add(s.expiration)),
+			IssuedAt:  jwt.NewNumericDate(now),
+		},
 	}
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(s.signKey)
-	if err != nil {
-		return "", err
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(s.signKey)
+}
+
+func (s *AuthService) ParseToken(tokenStr string) (uint64, error) {
+	token, err := jwt.ParseWithClaims(tokenStr, &claims{}, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, ErrInvalidToken
+		}
+		return s.signKey, nil
+	})
+	if err != nil || !token.Valid {
+		return 0, ErrInvalidToken
 	}
-	return token, nil
+
+	c, ok := token.Claims.(*claims)
+	if !ok {
+		return 0, ErrInvalidToken
+	}
+
+	return c.UserID, nil
 }
