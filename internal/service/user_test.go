@@ -119,7 +119,7 @@ func TestUserService_Create(t *testing.T) {
 				assert.Equal(t, tt.expectErr, err)
 				return
 			}
-			assert.Equal(t, int64(1), user.ID)
+			assert.Equal(t, uint64(1), user.ID)
 			assert.Equal(t, login, user.Login)
 			assert.NoError(t, bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)))
 		})

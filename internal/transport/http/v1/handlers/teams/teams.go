@@ -29,16 +29,19 @@ func NewHandler(uc Usecase) *Handler {
 func (h *Handler) CreateTeam(w http.ResponseWriter, r *http.Request) {
 	userID, ok := core.UserIDFromContext(r.Context())
 	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
 		encode(w, createTeamResponse{Success: false, ErrorMessage: "unauthorized"})
 		return
 	}
 
 	var req createTeamRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		encode(w, createTeamResponse{Success: false, ErrorMessage: "invalid request"})
 		return
 	}
 	if req.Name == "" {
+		w.WriteHeader(http.StatusBadRequest)
 		encode(w, createTeamResponse{Success: false, ErrorMessage: "name is required"})
 		return
 	}
@@ -54,6 +57,7 @@ func (h *Handler) CreateTeam(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetTeams(w http.ResponseWriter, r *http.Request) {
 	userID, ok := core.UserIDFromContext(r.Context())
 	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
 		encode(w, getTeamsResponse{Success: false, ErrorMessage: "unauthorized"})
 		return
 	}

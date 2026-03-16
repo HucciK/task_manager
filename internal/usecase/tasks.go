@@ -9,6 +9,8 @@ import (
 type TasksService interface {
 	CreateTask(ctx context.Context, create core.TaskCreate) (core.Task, error)
 	GetTasks(ctx context.Context, params core.GetTasksParams) ([]core.Task, error)
+	EditTask(ctx context.Context, edit core.TaskEdit) (core.Task, error)
+	GetTaskHistory(ctx context.Context, id uint64) ([]core.TaskHistory, error)
 }
 
 type TeamsProvider interface {
@@ -44,4 +46,12 @@ func (uc *TasksUsecase) CreateTask(ctx context.Context, create core.TaskCreate) 
 
 func (uc *TasksUsecase) GetTasks(ctx context.Context, params core.GetTasksParams) ([]core.Task, error) {
 	return uc.tasks.GetTasks(ctx, params)
+}
+
+func (uc *TasksUsecase) EditTask(ctx context.Context, edit core.TaskEdit) (core.Task, error) {
+	return uc.tasks.EditTask(ctx, edit)
+}
+
+func (uc *TasksUsecase) GetTaskHistory(ctx context.Context, id uint64) ([]core.TaskHistory, error) {
+	return uc.tasks.GetTaskHistory(ctx, id)
 }

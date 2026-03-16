@@ -22,10 +22,10 @@ type AuthService struct {
 	expiration time.Duration
 }
 
-func NewAuthService() *AuthService {
+func NewAuthService(signKey string, expiration time.Duration) *AuthService {
 	return &AuthService{
-		signKey:    []byte(nil),
-		expiration: time.Minute * 10,
+		signKey:    []byte(signKey),
+		expiration: expiration,
 	}
 }
 

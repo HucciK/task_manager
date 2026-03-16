@@ -22,13 +22,12 @@ services:
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: taskmanager
-      MYSQL_USER: taskmanager
-      MYSQL_PASSWORD: taskmanager
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./migrations:/docker-entrypoint-initdb.d:ro
+      - ./migrations:./migrations
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -41,7 +40,3 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
-
-volumes:
-  mysql_data:
-  redis_data:

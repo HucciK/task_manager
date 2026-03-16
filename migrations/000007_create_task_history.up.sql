@@ -1,0 +1,11 @@
+CREATE TABLE tasks_history (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    task_id INT UNSIGNED NOT NULL,
+    changed_by INT UNSIGNED NOT NULL,
+    status TINYINT NOT NULL,
+    description VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_task_id FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+    CONSTRAINT fk_changed_by FOREIGN KEY (changed_by) REFERENCES users(id)
+)

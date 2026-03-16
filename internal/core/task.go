@@ -45,15 +45,16 @@ type Task struct {
 	CreatorID   uint64     `json:"created_id"`
 	Description string     `json:"description"`
 	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
 type TaskHistory struct {
-	ID        uint64     `json:"id"`
-	TaskID    uint64     `json:"task_id"`
-	ChangedBy uint64     `json:"changed_by"`
-	OldStatus TaskStatus `json:"old_status"`
-	NewStatus TaskStatus `json:"new_status"`
-	ChangedAt time.Time  `json:"changed_at"`
+	ID          uint64     `json:"id"`
+	TaskID      uint64     `json:"task_id"`
+	ChangedBy   uint64     `json:"changed_by"`
+	Status      TaskStatus `json:"status"`
+	Description string     `json:"description"`
+	CreatedAT   time.Time  `json:"created_at"`
 }
 
 type TaskCreate struct {
@@ -68,4 +69,11 @@ type GetTasksParams struct {
 	AssigneeID uint64 `json:"assignee_id"`
 	Page       uint32 `json:"page"`
 	PageSize   uint32 `json:"page_size"`
+}
+
+type TaskEdit struct {
+	TaskID      uint64      `json:"task_id"`
+	EditorID    uint64      `json:"editor_id"`
+	Status      *TaskStatus `json:"status,omitempty"`
+	Description *string     `json:"description,omitempty"`
 }

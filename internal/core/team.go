@@ -31,6 +31,12 @@ type TeamInvite struct {
 	Role      TeamRole `json:"role"`
 }
 
+type TeamOverview struct {
+	Name      string
+	Members   int
+	TasksDone int
+}
+
 type TeamRole int
 
 const (

@@ -41,20 +41,6 @@ func (m *MockTeamRepository) EXPECT() *MockTeamRepositoryMockRecorder {
 	return m.recorder
 }
 
-// AddMember mocks base method.
-func (m *MockTeamRepository) AddMember(ctx context.Context, member core.TeamMember) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AddMember", ctx, member)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// AddMember indicates an expected call of AddMember.
-func (mr *MockTeamRepositoryMockRecorder) AddMember(ctx, member any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddMember", reflect.TypeOf((*MockTeamRepository)(nil).AddMember), ctx, member)
-}
-
 // Create mocks base method.
 func (m *MockTeamRepository) Create(ctx context.Context, team core.Team) (core.Team, error) {
 	m.ctrl.T.Helper()
@@ -70,8 +56,23 @@ func (mr *MockTeamRepositoryMockRecorder) Create(ctx, team any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockTeamRepository)(nil).Create), ctx, team)
 }
 
+// GetUserTeams mocks base method.
+func (m *MockTeamRepository) GetUserTeams(ctx context.Context, userID uint64) ([]core.Team, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUserTeams", ctx, userID)
+	ret0, _ := ret[0].([]core.Team)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetUserTeams indicates an expected call of GetUserTeams.
+func (mr *MockTeamRepositoryMockRecorder) GetUserTeams(ctx, userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserTeams", reflect.TypeOf((*MockTeamRepository)(nil).GetUserTeams), ctx, userID)
+}
+
 // GetMember mocks base method.
-func (m *MockTeamRepository) GetMember(ctx context.Context, teamID, userID int64) (core.TeamMember, error) {
+func (m *MockTeamRepository) GetMember(ctx context.Context, teamID, userID uint64) (core.TeamMember, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetMember", ctx, teamID, userID)
 	ret0, _ := ret[0].(core.TeamMember)
@@ -85,17 +86,16 @@ func (mr *MockTeamRepositoryMockRecorder) GetMember(ctx, teamID, userID any) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMember", reflect.TypeOf((*MockTeamRepository)(nil).GetMember), ctx, teamID, userID)
 }
 
-// GetUserTeams mocks base method.
-func (m *MockTeamRepository) GetUserTeams(ctx context.Context, userID int64) ([]core.Team, error) {
+// AddMember mocks base method.
+func (m *MockTeamRepository) AddMember(ctx context.Context, member core.TeamMember) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetUserTeams", ctx, userID)
-	ret0, _ := ret[0].([]core.Team)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret := m.ctrl.Call(m, "AddMember", ctx, member)
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
-// GetUserTeams indicates an expected call of GetUserTeams.
-func (mr *MockTeamRepositoryMockRecorder) GetUserTeams(ctx, userID any) *gomock.Call {
+// AddMember indicates an expected call of AddMember.
+func (mr *MockTeamRepositoryMockRecorder) AddMember(ctx, member any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserTeams", reflect.TypeOf((*MockTeamRepository)(nil).GetUserTeams), ctx, userID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddMember", reflect.TypeOf((*MockTeamRepository)(nil).AddMember), ctx, member)
 }

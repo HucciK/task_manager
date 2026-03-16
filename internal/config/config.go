@@ -29,6 +29,7 @@ type DatabaseConfig struct {
 	MaxIdleConns    int           `yaml:"max_idle_conns"`
 	ConnMaxLifetime time.Duration `yaml:"conn_max_lifetime"`
 	Timeout         time.Duration `yaml:"timeout"`
+	MigrationsPath  string        `yaml:"migrations_path"`
 }
 
 func (d *DatabaseConfig) DSN() string {
@@ -40,6 +41,18 @@ type RedisConfig struct {
 	Port     string `yaml:"port"`
 	Password string `yaml:"password"`
 	DB       int    `yaml:"db"`
+}
+
+func (r *RedisConfig) RedisAddr() string {
+	return fmt.Sprintf("%s:%s", r.Host, r.Port)
+}
+
+func (r *RedisConfig) RedisPassword() string {
+	return r.Password
+}
+
+func (r *RedisConfig) RedisDB() int {
+	return r.DB
 }
 
 type JWTConfig struct {
@@ -56,20 +69,14 @@ func Load(configPath string) (*Config, error) {
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return nil, err
 	}
-	if port := os.Getenv("SERVER_PORT"); port != "" {
-		cfg.Server.Port = port
+	if v := os.Getenv("DB_PASSWORD"); v != "" {
+		cfg.Database.Password = v
 	}
-	if dbHost := os.Getenv("DB_HOST"); dbHost != "" {
-		cfg.Database.Host = dbHost
+	if v := os.Getenv("REDIS_PASSWORD"); v != "" {
+		cfg.Redis.Password = v
 	}
-	if dbPassword := os.Getenv("DB_PASSWORD"); dbPassword != "" {
-		cfg.Database.Password = dbPassword
-	}
-	if redisHost := os.Getenv("REDIS_HOST"); redisHost != "" {
-		cfg.Redis.Host = redisHost
-	}
-	if jwtSecret := os.Getenv("JWT_SECRET"); jwtSecret != "" {
-		cfg.JWT.Secret = jwtSecret
+	if v := os.Getenv("JWT_SECRET"); v != "" {
+		cfg.JWT.Secret = v
 	}
 	return &cfg, nil
 }
